@@ -293,7 +293,7 @@ body.holding .stack .page{cursor:none}
     <div class="bar" id="bar">
       <span class="hole" style="left:9%"></span><span class="hole" style="right:9%"></span>
       <span class="screw" style="left:3.2%;--r:24deg"></span><span class="screw" style="right:3.2%;--r:-62deg"></span>
-      <div class="engrave"><b>二〇二六　丙午</b></div>
+      <div class="engrave"><b id="engraveYear">二〇二六　丙午</b></div>
     </div>
     <div class="pad">
       <div class="stubs"></div>
@@ -9467,7 +9467,15 @@ document.addEventListener('pointerover',e=>{
 /* ================= 页的增删 ================= */
 function setThick(d){const e=new Date(d.getFullYear(),11,31),tot=diff(new Date(d.getFullYear(),0,1),e)+1;thick.style.height=(2+16*diff(d,e)/tot).toFixed(1)+'px'}
 function sync(){pick.value=ymd(cur);setThick(cur);{const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];document.getElementById('dTxt').textContent=`${MO[cur.getMonth()]} ${cur.getDate()}`;}setTimeout(()=>{try{updateUndo()}catch(e){}},0)}
+function engraveYear(d){
+  const y=d.getFullYear(), cn='〇一二三四五六七八九';
+  const gz='甲乙丙丁戊己庚辛壬癸'[(y-4)%10]+'子丑寅卯辰巳午未申酉戌亥'[(y-4)%12];
+  const el=document.getElementById('engraveYear');
+  if(el) el.textContent=String(y).split('').map(c=>cn[+c]).join('')+'　'+gz;
+  document.title='黄历 '+y;
+}
 function render(){
+  engraveYear(cur);
   stack.innerHTML='';
   for(let k=2;k>=0;k--){const p=makePage(addDays(cur,k));if(k)p.classList.add('under');stack.append(p)}
   bindTop(); sync();
@@ -9714,7 +9722,7 @@ function restoreWall(){
     mountPin({el:fl, date:d, x:q.x*innerWidth, y:q.y*innerHeight, r:q.r}); });
 }
 function advance(){
-  cur=addDays(cur,1); sync();
+  cur=addDays(cur,1); engraveYear(cur); sync();
   const nu=makePage(addDays(cur,2)); nu.classList.add('under'); stack.prepend(nu);
   bindTop();
 }
@@ -9730,7 +9738,7 @@ function autoTear(){ // 点一下：从随机一侧轻轻撕下
 function back(){
   if(busy) return; busy=true;
   const old=topPage(); old.onpointerdown=null; old.classList.add('under');
-  cur=addDays(cur,-1); sync();
+  cur=addDays(cur,-1); engraveYear(cur); sync();
   const p=makePage(cur); stack.append(p);
   p.animate(reduce?[{opacity:0},{opacity:1}]:[{transform:'translateY(-18px)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})
    .onfinish=()=>{stack.firstElementChild.remove();bindTop();busy=false};
